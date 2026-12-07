@@ -22,9 +22,12 @@ USING (VALUES
     (N'CHILE',             N'Banco de Chile',                         N'ACCION',         N'CL', N'CLP', N'Bolsa de Santiago',   NULL,    NULL,   NULL,  NULL, N'Banca'),
     (N'FALABELLA',         N'Falabella S.A.',                         N'ACCION',         N'CL', N'CLP', N'Bolsa de Santiago',   NULL,    NULL,   NULL,  NULL, N'Retail'),
 
-    -- Fondos Mutuos Chile (CMF / BuscaFondos — incluyendo BancoEstado S.A. AGF familia Mi Futuro y principales AGF)
+    -- Fondos Mutuos Chile (CMF / BuscaFondos — incluyendo BancoEstado S.A. AGF familia Mi Futuro Series WEB y Clásica)
+    (N'FM-BE-9765-9-WEB',  N'BancoEstado Mi Futuro Accesible (RUN 9765-9)', N'FONDO_MUTUO', N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie WEB',     0.7900, NULL, NULL, N'Deuda Mediano Plazo UF'),
     (N'FM-BE-9765-9',      N'BancoEstado Mi Futuro Accesible (RUN 9765-9)', N'FONDO_MUTUO', N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie Clásica', 0.9900, NULL, NULL, N'Deuda Mediano Plazo UF'),
+    (N'FM-BE-9766-7-WEB',  N'BancoEstado Mi Futuro Conservador (RUN 9766-7)',N'FONDO_MUTUO',N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie WEB',     0.9500, NULL, NULL, N'Balanceado Conservador'),
     (N'FM-BE-9766-7',      N'BancoEstado Mi Futuro Conservador (RUN 9766-7)',N'FONDO_MUTUO',N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie Clásica', 1.1900, NULL, NULL, N'Balanceado Conservador'),
+    (N'FM-BE-9768-3-WEB',  N'BancoEstado Mi Futuro Moderado (RUN 9768-3)',  N'FONDO_MUTUO', N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie WEB',     1.1900, NULL, NULL, N'Balanceado Moderado'),
     (N'FM-BE-9768-3',      N'BancoEstado Mi Futuro Moderado (RUN 9768-3)',  N'FONDO_MUTUO', N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie Clásica', 1.4900, NULL, NULL, N'Balanceado Moderado'),
     (N'FM-BESTADO-CONV',   N'BancoEstado Conveniencia',               N'FONDO_MUTUO',    N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie A', 0.8500, NULL,  NULL, N'Mercado Monetario'),
     (N'FM-BESTADO-SOLIDEZ',N'BancoEstado Solidez UF',                 N'FONDO_MUTUO',    N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie A', 1.1000, NULL,  NULL, N'Renta Fija UF'),
@@ -193,12 +196,21 @@ BEGIN
     DECLARE @pFMItau DECIMAL(18,4) = CAST(1045.0 + (@t * 0.72) AS DECIMAL(18,4));
     EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-ITAU-MM', @Fecha, @pFMItau, @pFMItau, @pFMItau, @pFMItau, 0, N'SEED_CMF';
 
-    -- Fondos Mutuos BancoEstado S.A. AGF (Familia Mi Futuro + Tradicionales) + BCI + Scotiabank (Valor Cuota diario)
+    -- Fondos Mutuos BancoEstado S.A. AGF (Familia Mi Futuro Series WEB y Clásica) + BCI + Scotiabank (Valor Cuota diario)
+    DECLARE @pBEMfAccWeb DECIMAL(18,4) = CAST(1362.0 + (@t * 1.54) + SIN(@t * 0.14) * 2.8 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BE-9765-9-WEB', @Fecha, @pBEMfAccWeb, @pBEMfAccWeb, @pBEMfAccWeb, @pBEMfAccWeb, 0, N'SEED_CMF';
+
     DECLARE @pBEMfAcc DECIMAL(18,4) = CAST(1345.0 + (@t * 1.48) + SIN(@t * 0.14) * 2.8 AS DECIMAL(18,4));
     EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BE-9765-9', @Fecha, @pBEMfAcc, @pBEMfAcc, @pBEMfAcc, @pBEMfAcc, 0, N'SEED_CMF';
 
+    DECLARE @pBEMfConWeb DECIMAL(18,4) = CAST(1430.0 + (@t * 1.79) + SIN(@t * 0.16) * 4.2 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BE-9766-7-WEB', @Fecha, @pBEMfConWeb, @pBEMfConWeb, @pBEMfConWeb, @pBEMfConWeb, 0, N'SEED_CMF';
+
     DECLARE @pBEMfCon DECIMAL(18,4) = CAST(1412.0 + (@t * 1.72) + SIN(@t * 0.16) * 4.2 AS DECIMAL(18,4));
     EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BE-9766-7', @Fecha, @pBEMfCon, @pBEMfCon, @pBEMfCon, @pBEMfCon, 0, N'SEED_CMF';
+
+    DECLARE @pBEMfModWeb DECIMAL(18,4) = CAST(1548.0 + (@t * 2.24) + COS(@t * 0.18) * 7.5 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BE-9768-3-WEB', @Fecha, @pBEMfModWeb, @pBEMfModWeb, @pBEMfModWeb, @pBEMfModWeb, 0, N'SEED_CMF';
 
     DECLARE @pBEMfMod DECIMAL(18,4) = CAST(1528.0 + (@t * 2.15) + COS(@t * 0.18) * 7.5 AS DECIMAL(18,4));
     EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BE-9768-3', @Fecha, @pBEMfMod, @pBEMfMod, @pBEMfMod, @pBEMfMod, 0, N'SEED_CMF';
