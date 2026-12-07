@@ -46,9 +46,16 @@ builder.Services.AddHttpClient("FinnhubClient", client =>
 
 builder.Services.AddHttpClient("BuscaFondosCmfClient", client =>
 {
-    var baseUrl = builder.Configuration["ExternalApis:BuscaFondosCmf:BaseUrl"] ?? "https://www.cmfchile.cl/institucional/mercados/";
-    client.BaseAddress = new Uri(baseUrl);
-    client.Timeout = TimeSpan.FromSeconds(10);
+    client.BaseAddress = new Uri("https://www.cmfchile.cl/");
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) BancaWeb/1.0");
+    client.Timeout = TimeSpan.FromSeconds(25);
+});
+
+builder.Services.AddHttpClient("YahooFinanceClient", client =>
+{
+    client.BaseAddress = new Uri("https://query1.finance.yahoo.com/");
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) BancaWeb/1.0");
+    client.Timeout = TimeSpan.FromSeconds(20);
 });
 
 // 4. Inyección de Dependencias: Infraestructura Dapper, Repositorios y Servicios

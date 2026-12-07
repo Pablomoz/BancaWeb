@@ -543,8 +543,8 @@ BEGIN
                         WHEN i.Moneda = N'UF' THEN CAST(ISNULL(i.TasaNominalAnual, 0) + @VariacionUfAnual AS DECIMAL(10,4))
                         ELSE ISNULL(i.TasaNominalAnual, 0)
                     END
-                WHEN pInicio.PrecioCierre IS NOT NULL AND pInicio.PrecioCierre > 0 THEN
-                    CAST(((pActual.PrecioCierre - pInicio.PrecioCierre) / pInicio.PrecioCierre) * 100.0 AS DECIMAL(10,4))
+                WHEN pInicio.PrecioCierre IS NOT NULL AND pInicio.PrecioCierre > 0 AND DATEDIFF(DAY, pInicio.Fecha, pActual.Fecha) > 0 THEN
+                    CAST((POWER(CAST(pActual.PrecioCierre / pInicio.PrecioCierre AS FLOAT), 365.0 / CAST(DATEDIFF(DAY, pInicio.Fecha, pActual.Fecha) AS FLOAT)) - 1.0) * 100.0 AS DECIMAL(10,4))
                 ELSE 0
             END AS RentabilidadNominalAnualizada,
             @VariacionUfAnual AS VariacionUfAnual,
@@ -554,8 +554,8 @@ BEGIN
                     ISNULL(i.TasaNominalAnual, 0)
                 WHEN i.TipoInstrumento IN (N'DEPOSITO_PLAZO', N'CUENTA_AHORRO') THEN
                     CAST((((1.0 + ISNULL(i.TasaNominalAnual, 0) / 100.0) / (1.0 + @VariacionUfAnual / 100.0)) - 1.0) * 100.0 AS DECIMAL(10,4))
-                WHEN pInicio.PrecioCierre IS NOT NULL AND pInicio.PrecioCierre > 0 THEN
-                    CAST((((1.0 + (((pActual.PrecioCierre - pInicio.PrecioCierre) / pInicio.PrecioCierre))) / (1.0 + @VariacionUfAnual / 100.0)) - 1.0) * 100.0 AS DECIMAL(10,4))
+                WHEN pInicio.PrecioCierre IS NOT NULL AND pInicio.PrecioCierre > 0 AND DATEDIFF(DAY, pInicio.Fecha, pActual.Fecha) > 0 THEN
+                    CAST((((POWER(CAST(pActual.PrecioCierre / pInicio.PrecioCierre AS FLOAT), 365.0 / CAST(DATEDIFF(DAY, pInicio.Fecha, pActual.Fecha) AS FLOAT))) / (1.0 + @VariacionUfAnual / 100.0)) - 1.0) * 100.0 AS DECIMAL(10,4))
                 ELSE 0
             END AS RentabilidadRealVsUf
         FROM dbo.Instrumentos i
@@ -580,7 +580,7 @@ BEGIN
             ORDER BY h.Fecha DESC
         ) p60
         OUTER APPLY (
-            SELECT TOP 1 h.PrecioCierre
+            SELECT TOP 1 h.PrecioCierre, h.Fecha
             FROM dbo.HistoricoPrecios h
             WHERE h.InstrumentoId = i.InstrumentoId
             ORDER BY h.Fecha ASC
