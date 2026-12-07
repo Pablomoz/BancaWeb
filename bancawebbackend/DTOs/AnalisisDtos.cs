@@ -31,8 +31,10 @@ public sealed class DepositoPlazoComparativaDto
 {
     public int InstrumentoId { get; set; }
     public string Simbolo { get; set; } = string.Empty;
+    public string TipoInstrumento { get; set; } = "DEPOSITO_PLAZO";
     public string Banco { get; set; } = string.Empty;
     public string Nombre { get; set; } = string.Empty;
+    public string? Serie { get; set; }
     public string Moneda { get; set; } = string.Empty;
     public int PlazoDias { get; set; }
     public decimal TasaNominalAnual { get; set; }
@@ -142,6 +144,7 @@ public sealed class DashboardConsolidadoDto
     public ResumenIndicadoresDto Indicadores { get; set; } = new();
     public ResumenPortafolioDto Portafolio { get; set; } = new();
     public List<DepositoPlazoComparativaDto> DepositosVsUf { get; set; } = [];
+    public List<DepositoPlazoComparativaDto> CuentasAhorroVsUf { get; set; } = [];
     public List<FondoMutuoRankingDto> RankingFondosMutuos { get; set; } = [];
     public List<RadarAccionDto> RadarAcciones { get; set; } = [];
     public List<RankingGlobalInstrumentoDto> RankingGlobal { get; set; } = [];

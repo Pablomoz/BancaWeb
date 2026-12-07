@@ -15,32 +15,47 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
     <div class="panel-card">
       <div class="panel-header">
         <div>
-          <h2>Comparador de Depósitos a Plazo vs. UF ({{ depositosFiltrados().length }} opciones · {{ cantidadBancos() }} bancos)</h2>
-          <p class="subtitle">Análisis de rentabilidad real (ecuación de Fisher) y spread frente a la TPM del Banco Central. Haz clic en cualquier banco para simularlo.</p>
+          <h2>Ahorro y Depósitos a Plazo vs. UF ({{ itemsFiltrados().length }} opciones · {{ cantidadBancos() }} bancos)</h2>
+          <p class="subtitle">Compara Cuentas de Ahorro en UF y Depósitos a Plazo de los principales bancos de Chile frente a UF y TPM.</p>
         </div>
-        <span class="chip-info">UF anual ref: {{ variacionUfAnual() | number:'1.2-2' }}%</span>
+        <div class="header-badges">
+          <button
+            type="button"
+            class="chip-quick"
+            [class.active]="filtroBanco().toLowerCase() === 'bancoestado'"
+            (click)="toggleBancoEstado()"
+          >
+            {{ filtroBanco().toLowerCase() === 'bancoestado' ? '✓ Viendo BancoEstado' : 'Ver solo BancoEstado' }}
+          </button>
+          <span class="chip-info">UF anual ref: {{ variacionUfAnual() | number:'1.2-2' }}%</span>
+        </div>
       </div>
 
-      <!-- Filtros por Banco, Moneda y Plazo -->
+      <!-- Filtros por Producto, Banco, Moneda y Plazo -->
       <div class="filters-bar">
+        <select class="filter-control" [ngModel]="filtroProducto()" (ngModelChange)="filtroProducto.set($event)">
+          <option value="TODOS">Producto: Todos (Ahorro + DAP)</option>
+          <option value="CUENTA_AHORRO">Solo Cuentas de Ahorro</option>
+          <option value="DEPOSITO_PLAZO">Solo Depósitos a Plazo</option>
+        </select>
         <input
           type="search"
           class="filter-control"
-          placeholder="Buscar banco (ej. Consorcio, Falabella, Coopeuch, BCI...)"
+          placeholder="Buscar banco (ej. BancoEstado, Consorcio, Falabella, BCI...)"
           [ngModel]="filtroBanco()"
           (ngModelChange)="filtroBanco.set($event)"
         />
         <select class="filter-control" [ngModel]="filtroMoneda()" (ngModelChange)="filtroMoneda.set($event)">
           <option value="TODAS">Moneda: Todas</option>
+          <option value="UF">Solo UF + Interés</option>
           <option value="CLP">Solo CLP (Pesos)</option>
-          <option value="UF">Solo UF + Spread</option>
         </select>
         <select class="filter-control" [ngModel]="filtroPlazo()" (ngModelChange)="filtroPlazo.set($event)">
           <option value="TODOS">Plazo: Todos</option>
           <option value="30">30 días</option>
           <option value="90">90 días</option>
           <option value="180">180 días</option>
-          <option value="360">360 días</option>
+          <option value="360">360 / 365 días</option>
         </select>
       </div>
 
@@ -49,6 +64,7 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
           <thead>
             <tr>
               <th>Institución / Producto</th>
+              <th>Tipo</th>
               <th>Moneda</th>
               <th class="num">Plazo</th>
               <th class="num">Tasa Anual</th>
@@ -60,31 +76,36 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
             </tr>
           </thead>
           <tbody>
-            @for (dep of depositosFiltrados(); track dep.instrumentoId) {
+            @for (item of itemsFiltrados(); track item.instrumentoId) {
               <tr>
                 <td>
-                  <div class="primary-cell">{{ dep.banco }}</div>
-                  <div class="secondary-cell">{{ dep.nombre }}</div>
-                </td>
-                <td><span class="badge-moneda" [class.uf]="dep.moneda === 'UF'">{{ dep.moneda }}</span></td>
-                <td class="num">{{ dep.plazoDias }} días</td>
-                <td class="num strong">
-                  {{ dep.moneda === 'UF' ? 'UF + ' : '' }}{{ dep.tasaNominalAnual | number:'1.2-2' }}%
-                </td>
-                <td class="num">{{ dep.tasaMensualEquivalente | number:'1.3-3' }}%</td>
-                <td class="num" [class.pos]="dep.spreadSobreTpm >= 0" [class.neg]="dep.spreadSobreTpm < 0">
-                  {{ dep.spreadSobreTpm >= 0 ? '+' : '' }}{{ dep.spreadSobreTpm | number:'1.2-2' }}%
-                </td>
-                <td class="num strong" [class.pos]="dep.rentabilidadRealVsUf > 0" [class.neg]="dep.rentabilidadRealVsUf <= 0">
-                  {{ dep.rentabilidadRealVsUf >= 0 ? '+' : '' }}{{ dep.rentabilidadRealVsUf | number:'1.2-2' }}%
+                  <div class="primary-cell">{{ item.banco }}</div>
+                  <div class="secondary-cell">{{ item.nombre }}</div>
                 </td>
                 <td>
-                  <span class="pill" [class.pill-ok]="dep.superaInflacionUf" [class.pill-warn]="!dep.superaInflacionUf">
-                    {{ dep.superaInflacionUf ? 'Supera UF' : 'Bajo UF' }}
+                  <span class="badge-prod" [class.ahorro]="item.tipoInstrumento === 'CUENTA_AHORRO'">
+                    {{ item.tipoInstrumento === 'CUENTA_AHORRO' ? 'Ahorro' : 'DAP' }}
+                  </span>
+                </td>
+                <td><span class="badge-moneda" [class.uf]="item.moneda === 'UF'">{{ item.moneda }}</span></td>
+                <td class="num">{{ item.plazoDias }} días</td>
+                <td class="num strong">
+                  {{ item.moneda === 'UF' ? 'UF + ' : '' }}{{ item.tasaNominalAnual | number:'1.2-2' }}%
+                </td>
+                <td class="num">{{ item.tasaMensualEquivalente | number:'1.3-3' }}%</td>
+                <td class="num" [class.pos]="item.spreadSobreTpm >= 0" [class.neg]="item.spreadSobreTpm < 0">
+                  {{ item.spreadSobreTpm >= 0 ? '+' : '' }}{{ item.spreadSobreTpm | number:'1.2-2' }}%
+                </td>
+                <td class="num strong" [class.pos]="item.rentabilidadRealVsUf > 0" [class.neg]="item.rentabilidadRealVsUf <= 0">
+                  {{ item.rentabilidadRealVsUf >= 0 ? '+' : '' }}{{ item.rentabilidadRealVsUf | number:'1.2-2' }}%
+                </td>
+                <td>
+                  <span class="pill" [class.pill-ok]="item.superaInflacionUf" [class.pill-warn]="!item.superaInflacionUf">
+                    {{ item.superaInflacionUf ? 'Supera UF' : 'Bajo UF' }}
                   </span>
                 </td>
                 <td>
-                  <button type="button" class="btn-sim-row" (click)="cargarEnSimulador(dep)">Simular</button>
+                  <button type="button" class="btn-sim-row" (click)="cargarEnSimulador(item)">Simular</button>
                 </td>
               </tr>
             }
@@ -92,10 +113,10 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
         </table>
       </div>
 
-      <!-- Simulador Interactivo DAP vs UF -->
+      <!-- Simulador Interactivo vs UF -->
       <div class="simulator-box">
         <h3>
-          Simulador Rápido: Depósito vs. Inflación (UF)
+          Simulador Rápido: Ahorro / Depósito vs. Inflación (UF)
           @if (bancoSeleccionado()) {
             <span class="sim-bank-tag">{{ bancoSeleccionado() }}</span>
           }
@@ -151,13 +172,36 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
     </div>
   `,
   styles: [`
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .chip-quick {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 999px;
+      padding: 0.28rem 0.75rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-quick.active {
+      background: #f59e0b;
+      color: #0b1120;
+    }
     .filters-bar {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-columns: 1.3fr 1.8fr 1fr 1fr;
       gap: 0.65rem;
       margin-bottom: 0.9rem;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 900px) {
+      .filters-bar { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
       .filters-bar { grid-template-columns: 1fr; }
     }
     .filter-control {
@@ -171,6 +215,18 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
     .table-scroll {
       max-height: 430px;
       overflow-y: auto;
+    }
+    .badge-prod {
+      padding: 0.15rem 0.48rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+    }
+    .badge-prod.ahorro {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
     }
     .btn-sim-row {
       background: rgba(59, 130, 246, 0.16);
@@ -262,26 +318,37 @@ export class DepositosComparadorComponent {
   private readonly analisisService = inject(AnalisisService);
 
   readonly depositos = input<DepositoPlazoComparativaDto[]>([]);
+  readonly cuentasAhorro = input<DepositoPlazoComparativaDto[]>([]);
   readonly variacionUfAnual = input<number>(4.25);
 
+  readonly filtroProducto = signal<'TODOS' | 'DEPOSITO_PLAZO' | 'CUENTA_AHORRO'>('TODOS');
   readonly filtroBanco = signal('');
   readonly filtroMoneda = signal<'TODAS' | 'CLP' | 'UF'>('TODAS');
   readonly filtroPlazo = signal<string>('TODOS');
   readonly bancoSeleccionado = signal<string | null>(null);
 
-  readonly cantidadBancos = computed(() => new Set(this.depositos().map((d) => d.banco)).size);
+  readonly todosLosProductos = computed(() => [...this.cuentasAhorro(), ...this.depositos()]);
 
-  readonly depositosFiltrados = computed(() => {
+  readonly cantidadBancos = computed(() => new Set(this.todosLosProductos().map((d) => d.banco)).size);
+
+  readonly itemsFiltrados = computed(() => {
+    const prod = this.filtroProducto();
     const q = this.filtroBanco().trim().toLowerCase();
     const mon = this.filtroMoneda();
     const plazo = this.filtroPlazo();
 
-    return this.depositos().filter((d) => {
-      if (q && !d.banco.toLowerCase().includes(q) && !d.nombre.toLowerCase().includes(q)) return false;
-      if (mon !== 'TODAS' && d.moneda !== mon) return false;
-      if (plazo !== 'TODOS' && d.plazoDias !== Number(plazo)) return false;
-      return true;
-    });
+    return this.todosLosProductos()
+      .filter((d) => {
+        if (prod !== 'TODOS' && d.tipoInstrumento !== prod) return false;
+        if (q && !d.banco.toLowerCase().includes(q) && !d.nombre.toLowerCase().includes(q)) return false;
+        if (mon !== 'TODAS' && d.moneda !== mon) return false;
+        if (plazo !== 'TODOS') {
+          const p = Number(plazo);
+          if (p === 360 ? d.plazoDias < 360 : d.plazoDias !== p) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b.rentabilidadRealVsUf - a.rentabilidadRealVsUf);
   });
 
   montoClp = 5000000;
@@ -292,8 +359,16 @@ export class DepositosComparadorComponent {
   readonly simulando = signal(false);
   readonly resultadoSimulacion = signal<SimularDepositoResponse | null>(null);
 
+  toggleBancoEstado(): void {
+    if (this.filtroBanco().toLowerCase() === 'bancoestado') {
+      this.filtroBanco.set('');
+    } else {
+      this.filtroBanco.set('BancoEstado');
+    }
+  }
+
   cargarEnSimulador(dep: DepositoPlazoComparativaDto): void {
-    this.bancoSeleccionado.set(`${dep.banco} (${dep.plazoDias}d ${dep.moneda})`);
+    this.bancoSeleccionado.set(`${dep.banco} — ${dep.nombre}`);
     this.plazoDias = dep.plazoDias;
     this.ufProyectadaPct = dep.variacionUfAnual;
     this.tasaNominalAnualPct =

@@ -17,6 +17,14 @@ public sealed class AnalisisController(IAnalisisFinancieroService analisisServic
         return Ok(ApiResponse<List<DepositoPlazoComparativaDto>>.Ok(datos, "Comparativa de Depósitos a Plazo vs UF calculada."));
     }
 
+    [HttpGet("cuentas-ahorro")]
+    [ProducesResponseType(typeof(ApiResponse<List<DepositoPlazoComparativaDto>>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<List<DepositoPlazoComparativaDto>>>> ObtenerCuentasAhorroVsUf()
+    {
+        var datos = await analisisService.ObtenerCuentasAhorroComparativaUfAsync();
+        return Ok(ApiResponse<List<DepositoPlazoComparativaDto>>.Ok(datos, "Comparativa de Cuentas de Ahorro vs UF calculada."));
+    }
+
     [HttpPost("depositos-vs-uf/simular")]
     [ProducesResponseType(typeof(ApiResponse<SimularDepositoResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<SimularDepositoResponse>>> SimularDeposito(

@@ -42,10 +42,18 @@ BEGIN
         FechaCreacion     DATETIME2(0)      NOT NULL CONSTRAINT DF_Instrumentos_FechaCreacion DEFAULT (SYSUTCDATETIME()),
         CONSTRAINT PK_Instrumentos PRIMARY KEY CLUSTERED (InstrumentoId ASC),
         CONSTRAINT UQ_Instrumentos_Simbolo UNIQUE (Simbolo),
-        CONSTRAINT CK_Instrumentos_Tipo CHECK (TipoInstrumento IN (N'ACCION', N'FONDO_MUTUO', N'DEPOSITO_PLAZO')),
+        CONSTRAINT CK_Instrumentos_Tipo CHECK (TipoInstrumento IN (N'ACCION', N'FONDO_MUTUO', N'DEPOSITO_PLAZO', N'CUENTA_AHORRO')),
         CONSTRAINT CK_Instrumentos_Mercado CHECK (Mercado IN (N'CL', N'US')),
         CONSTRAINT CK_Instrumentos_Moneda CHECK (Moneda IN (N'CLP', N'USD', N'UF'))
     );
+END
+ELSE
+BEGIN
+    IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Instrumentos_Tipo' AND parent_object_id = OBJECT_ID(N'dbo.Instrumentos'))
+        ALTER TABLE dbo.Instrumentos DROP CONSTRAINT CK_Instrumentos_Tipo;
+
+    ALTER TABLE dbo.Instrumentos
+        ADD CONSTRAINT CK_Instrumentos_Tipo CHECK (TipoInstrumento IN (N'ACCION', N'FONDO_MUTUO', N'DEPOSITO_PLAZO', N'CUENTA_AHORRO'));
 END
 GO
 
@@ -177,7 +185,7 @@ BEGIN
             ISNULL(hp.PrecioCierre, p.PrecioCompra) AS PrecioActual,
             hp.Fecha              AS FechaPrecioActual,
             CASE
-                WHEN i.TipoInstrumento = N'DEPOSITO_PLAZO' THEN
+                WHEN i.TipoInstrumento IN (N'DEPOSITO_PLAZO', N'CUENTA_AHORRO') THEN
                     CAST(p.MontoInvertido * (1.0 + (ISNULL(p.TasaPactada, ISNULL(i.TasaNominalAnual, 0)) / 100.0) * (CAST(DATEDIFF(DAY, p.FechaCompra, CAST(GETDATE() AS DATE)) AS DECIMAL(18,6)) / 365.0)) AS DECIMAL(18,2))
                 ELSE
                     CAST(p.Cantidad * ISNULL(hp.PrecioCierre, p.PrecioCompra) AS DECIMAL(18,2))
@@ -196,7 +204,7 @@ BEGIN
                 WHEN p.MonedaCompra = N'UF' THEN
                     CAST((
                         CASE
-                            WHEN i.TipoInstrumento = N'DEPOSITO_PLAZO' THEN
+                            WHEN i.TipoInstrumento IN (N'DEPOSITO_PLAZO', N'CUENTA_AHORRO') THEN
                                 p.MontoInvertido * (1.0 + (ISNULL(p.TasaPactada, ISNULL(i.TasaNominalAnual, 0)) / 100.0) * (CAST(DATEDIFF(DAY, p.FechaCompra, CAST(GETDATE() AS DATE)) AS DECIMAL(18,6)) / 365.0))
                             ELSE
                                 p.Cantidad * ISNULL(hp.PrecioCierre, p.PrecioCompra)
@@ -204,7 +212,7 @@ BEGIN
                     ) * @ValorUfActual AS DECIMAL(18,2))
                 ELSE
                     CASE
-                        WHEN i.TipoInstrumento = N'DEPOSITO_PLAZO' THEN
+                        WHEN i.TipoInstrumento IN (N'DEPOSITO_PLAZO', N'CUENTA_AHORRO') THEN
                             CAST(p.MontoInvertido * (1.0 + (ISNULL(p.TasaPactada, ISNULL(i.TasaNominalAnual, 0)) / 100.0) * (CAST(DATEDIFF(DAY, p.FechaCompra, CAST(GETDATE() AS DATE)) AS DECIMAL(18,6)) / 365.0)) AS DECIMAL(18,2))
                         ELSE
                             CAST(p.Cantidad * ISNULL(hp.PrecioCierre, p.PrecioCompra) AS DECIMAL(18,2))
@@ -523,14 +531,14 @@ BEGIN
             p30.PrecioCierre                AS PrecioHace30Dias,
             p60.PrecioCierre                AS PrecioHace60Dias,
             CASE
-                WHEN i.TipoInstrumento = N'DEPOSITO_PLAZO' THEN
+                WHEN i.TipoInstrumento IN (N'DEPOSITO_PLAZO', N'CUENTA_AHORRO') THEN
                     ISNULL(i.TasaNominalAnual, 0)
                 WHEN p30.PrecioCierre IS NOT NULL AND p30.PrecioCierre > 0 THEN
                     CAST(((pActual.PrecioCierre - p30.PrecioCierre) / p30.PrecioCierre) * 100.0 AS DECIMAL(10,4))
                 ELSE 0
             END AS Rentabilidad30Dias,
             CASE
-                WHEN i.TipoInstrumento = N'DEPOSITO_PLAZO' THEN
+                WHEN i.TipoInstrumento IN (N'DEPOSITO_PLAZO', N'CUENTA_AHORRO') THEN
                     CASE
                         WHEN i.Moneda = N'UF' THEN CAST(ISNULL(i.TasaNominalAnual, 0) + @VariacionUfAnual AS DECIMAL(10,4))
                         ELSE ISNULL(i.TasaNominalAnual, 0)
@@ -542,9 +550,9 @@ BEGIN
             @VariacionUfAnual AS VariacionUfAnual,
             @TpmActual        AS TpmActual,
             CASE
-                WHEN i.TipoInstrumento = N'DEPOSITO_PLAZO' AND i.Moneda = N'UF' THEN
+                WHEN i.TipoInstrumento IN (N'DEPOSITO_PLAZO', N'CUENTA_AHORRO') AND i.Moneda = N'UF' THEN
                     ISNULL(i.TasaNominalAnual, 0)
-                WHEN i.TipoInstrumento = N'DEPOSITO_PLAZO' THEN
+                WHEN i.TipoInstrumento IN (N'DEPOSITO_PLAZO', N'CUENTA_AHORRO') THEN
                     CAST((((1.0 + ISNULL(i.TasaNominalAnual, 0) / 100.0) / (1.0 + @VariacionUfAnual / 100.0)) - 1.0) * 100.0 AS DECIMAL(10,4))
                 WHEN pInicio.PrecioCierre IS NOT NULL AND pInicio.PrecioCierre > 0 THEN
                     CAST((((1.0 + (((pActual.PrecioCierre - pInicio.PrecioCierre) / pInicio.PrecioCierre))) / (1.0 + @VariacionUfAnual / 100.0)) - 1.0) * 100.0 AS DECIMAL(10,4))

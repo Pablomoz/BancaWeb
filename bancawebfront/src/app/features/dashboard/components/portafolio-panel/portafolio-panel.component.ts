@@ -301,6 +301,7 @@ export class PortafolioPanelComponent implements AfterViewInit, OnDestroy {
     if (tipo === 'ACCION') return 'Acción';
     if (tipo === 'FONDO_MUTUO') return 'Fondo Mutuo';
     if (tipo === 'DEPOSITO_PLAZO') return 'Depósito a Plazo';
+    if (tipo === 'CUENTA_AHORRO') return 'Cuenta de Ahorro';
     return tipo;
   }
 

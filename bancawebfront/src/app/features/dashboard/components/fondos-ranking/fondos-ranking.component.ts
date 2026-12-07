@@ -15,6 +15,14 @@ import { FondoMutuoRankingDto } from '../../../../core/models';
           <p class="subtitle">Comparativa por rentabilidad neta de TAC (Tasa Anual de Costos) y retorno real frente a la UF.</p>
         </div>
         <div class="filters-row">
+          <button
+            type="button"
+            class="chip-quick"
+            [class.active]="filtroTexto().toLowerCase() === 'bancoestado'"
+            (click)="filtroTexto.set(filtroTexto().toLowerCase() === 'bancoestado' ? '' : 'BancoEstado')"
+          >
+            {{ filtroTexto().toLowerCase() === 'bancoestado' ? '✓ BancoEstado AGF' : 'Ver BancoEstado AGF' }}
+          </button>
           <input
             type="search"
             class="search-input"
@@ -86,6 +94,21 @@ import { FondoMutuoRankingDto } from '../../../../core/models';
       display: flex;
       gap: 0.6rem;
       flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip-quick {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-quick.active {
+      background: #f59e0b;
+      color: #0b1120;
     }
     .search-input, .select-input {
       background: var(--bg-input);

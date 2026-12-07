@@ -22,12 +22,30 @@ USING (VALUES
     (N'CHILE',             N'Banco de Chile',                         N'ACCION',         N'CL', N'CLP', N'Bolsa de Santiago',   NULL,    NULL,   NULL,  NULL, N'Banca'),
     (N'FALABELLA',         N'Falabella S.A.',                         N'ACCION',         N'CL', N'CLP', N'Bolsa de Santiago',   NULL,    NULL,   NULL,  NULL, N'Retail'),
 
-    -- Fondos Mutuos Chile (CMF / BuscaFondos)
+    -- Fondos Mutuos Chile (CMF / BuscaFondos — incluyendo BancoEstado S.A. AGF y principales AGF)
+    (N'FM-BESTADO-CONV',   N'BancoEstado Conveniencia',               N'FONDO_MUTUO',    N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie A', 0.8500, NULL,  NULL, N'Mercado Monetario'),
+    (N'FM-BESTADO-SOLIDEZ',N'BancoEstado Solidez UF',                 N'FONDO_MUTUO',    N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie A', 1.1000, NULL,  NULL, N'Renta Fija UF'),
+    (N'FM-BESTADO-MOD',    N'BancoEstado Perfil Moderado',            N'FONDO_MUTUO',    N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie A', 1.5500, NULL,  NULL, N'Balanceado Moderado'),
+    (N'FM-BESTADO-DIN',    N'BancoEstado Perfil Dinámico',            N'FONDO_MUTUO',    N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie A', 1.7900, NULL,  NULL, N'Balanceado Agresivo'),
+    (N'FM-BESTADO-ACC-CL', N'BancoEstado Acciones Nacionales',        N'FONDO_MUTUO',    N'CL', N'CLP', N'BancoEstado S.A. AGF',N'Serie A', 1.9500, NULL,  NULL, N'Renta Variable CL'),
+    (N'FM-BESTADO-ACC-US', N'BancoEstado Acciones EE. UU.',           N'FONDO_MUTUO',    N'CL', N'USD', N'BancoEstado S.A. AGF',N'Serie A', 1.6800, NULL,  NULL, N'Renta Variable EE. UU.'),
     (N'FM-BTG-ACC-CL',     N'BTG Pactual Acciones Chilenas',          N'FONDO_MUTUO',    N'CL', N'CLP', N'BTG Pactual AGF',     N'Serie A', 1.8500, NULL,  NULL, N'Renta Variable CL'),
     (N'FM-BANCHILE-UF',    N'Banchile Deuda Corporativa UF',          N'FONDO_MUTUO',    N'CL', N'CLP', N'Banchile AGF',        N'Serie B', 0.9500, NULL,  NULL, N'Renta Fija UF'),
     (N'FM-SANT-GLOBAL',    N'Santander Acciones Globales ESG',        N'FONDO_MUTUO',    N'CL', N'USD', N'Santander AGF',       N'Serie APV', 1.4500, NULL, NULL, N'Renta Variable Global'),
     (N'FM-FINTUAL-RISKY',  N'Fintual Risky Norris',                   N'FONDO_MUTUO',    N'CL', N'CLP', N'Fintual AGF',         N'Serie A', 1.1900, NULL,  NULL, N'Balanceado Agresivo'),
     (N'FM-ITAU-MM',        N'Itaú Money Market Pesos',                N'FONDO_MUTUO',    N'CL', N'CLP', N'Itaú AGF',            N'Serie F1', 0.4800, NULL, NULL, N'Mercado Monetario'),
+    (N'FM-BCI-RENTA-UF',   N'BCI Deuda Nacional UF',                  N'FONDO_MUTUO',    N'CL', N'CLP', N'BCI Asset Mgmt',      N'Serie Clasica', 1.0500, NULL, NULL, N'Renta Fija UF'),
+    (N'FM-SCOTIA-MOD',     N'Scotiabank Estrategia Balanceada',       N'FONDO_MUTUO',    N'CL', N'CLP', N'Scotiabank AGF',      N'Serie Clasica', 1.4200, NULL, NULL, N'Balanceado Moderado'),
+
+    -- Cuentas de Ahorro (Reajustables en UF y CLP — BancoEstado y comparables)
+    (N'AH-BESTADO-PREM-UF',N'Cuenta de Ahorro Premium (UF + Int.)',   N'CUENTA_AHORRO',  N'CL', N'UF',  N'BancoEstado',         N'Reaj. UF',NULL, 1.3500, 365, N'Ahorro Reajustable UF'),
+    (N'AH-BESTADO-VIV-UF', N'Cuenta de Ahorro Vivienda (UF + Int.)',  N'CUENTA_AHORRO',  N'CL', N'UF',  N'BancoEstado',         N'Vivienda',NULL, 1.2500, 365, N'Ahorro Vivienda UF'),
+    (N'AH-BESTADO-DIF-UF', N'Cuenta de Ahorro Giro Diferido (UF)',    N'CUENTA_AHORRO',  N'CL', N'UF',  N'BancoEstado',         N'Giro Dif',NULL, 1.1500, 365, N'Ahorro Plazo UF'),
+    (N'AH-BESTADO-INC-UF', N'Cuenta de Ahorro Giro Incondicional',    N'CUENTA_AHORRO',  N'CL', N'UF',  N'BancoEstado',         N'Giro Inc',NULL, 0.7500, 365, N'Ahorro Liquidez UF'),
+    (N'AH-BESTADO-EST-UF', N'Cuenta de Ahorro Niño / Estudios (UF)',  N'CUENTA_AHORRO',  N'CL', N'UF',  N'BancoEstado',         N'Estudios',NULL, 1.4000, 365, N'Ahorro Largo Plazo UF'),
+    (N'AH-COOPEUCH-UF',    N'Cuenta de Ahorro Reajustable UF',        N'CUENTA_AHORRO',  N'CL', N'UF',  N'Coopeuch',            N'Reaj. UF',NULL, 1.5000, 365, N'Ahorro Reajustable UF'),
+    (N'AH-BCHILE-UF',      N'Cuenta de Ahorro Plazo Reajustable UF',  N'CUENTA_AHORRO',  N'CL', N'UF',  N'Banco de Chile',      N'Reaj. UF',NULL, 1.1000, 365, N'Ahorro Reajustable UF'),
+    (N'AH-FALABELLA-CLP',  N'Cuenta de Ahorro Digital Pesos',         N'CUENTA_AHORRO',  N'CL', N'CLP', N'Banco Falabella',     N'Digital', NULL, 4.6000, 365, N'Ahorro Pesos'),
 
     -- Depósitos a Plazo Chile — Principales Bancos y Cooperativas (CLP y UF)
     (N'DAP-BCHILE-30D',    N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco de Chile',      N'Fijo',    NULL, 5.1000,  30, N'Renta Fija'),
@@ -171,6 +189,31 @@ BEGIN
 
     DECLARE @pFMItau DECIMAL(18,4) = CAST(1045.0 + (@t * 0.72) AS DECIMAL(18,4));
     EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-ITAU-MM', @Fecha, @pFMItau, @pFMItau, @pFMItau, @pFMItau, 0, N'SEED_CMF';
+
+    -- Fondos Mutuos BancoEstado S.A. AGF + BCI + Scotiabank (Valor Cuota diario)
+    DECLARE @pBEConv DECIMAL(18,4) = CAST(1285.0 + (@t * 0.88) AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BESTADO-CONV', @Fecha, @pBEConv, @pBEConv, @pBEConv, @pBEConv, 0, N'SEED_CMF';
+
+    DECLARE @pBESol DECIMAL(18,4)  = CAST(1940.0 + (@t * 1.95) + SIN(@t * 0.12) * 3.5 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BESTADO-SOLIDEZ', @Fecha, @pBESol, @pBESol, @pBESol, @pBESol, 0, N'SEED_CMF';
+
+    DECLARE @pBEMod DECIMAL(18,4)  = CAST(1610.0 + (@t * 2.25) + SIN(@t * 0.18) * 9.0 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BESTADO-MOD', @Fecha, @pBEMod, @pBEMod, @pBEMod, @pBEMod, 0, N'SEED_CMF';
+
+    DECLARE @pBEDin DECIMAL(18,4)  = CAST(1760.0 + (@t * 3.40) + COS(@t * 0.24) * 14.0 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BESTADO-DIN', @Fecha, @pBEDin, @pBEDin, @pBEDin, @pBEDin, 0, N'SEED_CMF';
+
+    DECLARE @pBECl DECIMAL(18,4)   = CAST(1380.0 + (@t * 2.65) + SIN(@t * 0.25) * 11.0 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BESTADO-ACC-CL', @Fecha, @pBECl, @pBECl, @pBECl, @pBECl, 0, N'SEED_CMF';
+
+    DECLARE @pBEUs DECIMAL(18,4)   = CAST(142.0 + (@t * 0.36) + SIN(@t * 0.22) * 1.4 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BESTADO-ACC-US', @Fecha, @pBEUs, @pBEUs, @pBEUs, @pBEUs, 0, N'SEED_CMF';
+
+    DECLARE @pBciUf DECIMAL(18,4)  = CAST(2050.0 + (@t * 2.02) + SIN(@t * 0.11) * 3.2 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BCI-RENTA-UF', @Fecha, @pBciUf, @pBciUf, @pBciUf, @pBciUf, 0, N'SEED_CMF';
+
+    DECLARE @pScoMod DECIMAL(18,4) = CAST(1520.0 + (@t * 2.18) + COS(@t * 0.19) * 8.5 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-SCOTIA-MOD', @Fecha, @pScoMod, @pScoMod, @pScoMod, @pScoMod, 0, N'SEED_CMF';
 
     SET @d = @d - 1;
 END

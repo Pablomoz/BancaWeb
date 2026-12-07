@@ -71,6 +71,7 @@ public sealed class InversionService(
                         "ACCION" => "Acciones (CL / EE. UU.)",
                         "FONDO_MUTUO" => "Fondos Mutuos",
                         "DEPOSITO_PLAZO" => "Depósitos a Plazo",
+                        "CUENTA_AHORRO" => "Cuentas de Ahorro",
                         _ => g.Key
                     },
                     ValorActualClp = Math.Round(valorGrupo, 2),

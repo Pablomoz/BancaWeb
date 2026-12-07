@@ -4,8 +4,10 @@ import { Mercado, Moneda, ResumenPortafolioDto, TipoInstrumento } from './portaf
 export interface DepositoPlazoComparativaDto {
   instrumentoId: number;
   simbolo: string;
+  tipoInstrumento: TipoInstrumento;
   banco: string;
   nombre: string;
+  serie: string | null;
   moneda: Moneda;
   plazoDias: number;
   tasaNominalAnual: number;
@@ -110,6 +112,7 @@ export interface DashboardConsolidadoDto {
   indicadores: ResumenIndicadoresDto;
   portafolio: ResumenPortafolioDto;
   depositosVsUf: DepositoPlazoComparativaDto[];
+  cuentasAhorroVsUf: DepositoPlazoComparativaDto[];
   rankingFondosMutuos: FondoMutuoRankingDto[];
   radarAcciones: RadarAccionDto[];
   rankingGlobal: RankingGlobalInstrumentoDto[];

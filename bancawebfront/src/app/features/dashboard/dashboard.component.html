@@ -41,7 +41,7 @@
       Ranking Fondos Mutuos
     </button>
     <button type="button" [class.active]="tabActiva() === 'DEPOSITOS'" (click)="tabActiva.set('DEPOSITOS')">
-      Depósitos a Plazo vs. UF
+      Ahorro y Depósitos vs. UF
     </button>
   </nav>
 
@@ -72,6 +72,7 @@
       <div class="section-spacer">
         <app-depositos-comparador
           [depositos]="data.depositosVsUf"
+          [cuentasAhorro]="data.cuentasAhorroVsUf"
           [variacionUfAnual]="data.indicadores.variacionUfAnualEstimada"
         />
       </div>
@@ -88,6 +89,7 @@
     @if (tabActiva() === 'DEPOSITOS') {
       <app-depositos-comparador
         [depositos]="data.depositosVsUf"
+        [cuentasAhorro]="data.cuentasAhorroVsUf"
         [variacionUfAnual]="data.indicadores.variacionUfAnualEstimada"
       />
     }

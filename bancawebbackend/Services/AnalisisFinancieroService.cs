@@ -21,17 +21,19 @@ public sealed class AnalisisFinancieroService(
         var indicadoresTask = ObtenerResumenIndicadoresAsync();
         var portafolioTask = inversionService.ObtenerResumenPortafolioAsync();
         var depositosTask = ObtenerDepositosComparativaUfAsync();
+        var ahorrosTask = ObtenerCuentasAhorroComparativaUfAsync();
         var fondosTask = ObtenerRankingFondosMutuosAsync();
         var radarTask = ObtenerRadarAccionesAsync();
         var rankingGlobalTask = ObtenerRankingGlobalInstrumentosAsync();
 
-        await Task.WhenAll(indicadoresTask, portafolioTask, depositosTask, fondosTask, radarTask, rankingGlobalTask);
+        await Task.WhenAll(indicadoresTask, portafolioTask, depositosTask, ahorrosTask, fondosTask, radarTask, rankingGlobalTask);
 
         return new DashboardConsolidadoDto
         {
             Indicadores = indicadoresTask.Result,
             Portafolio = portafolioTask.Result,
             DepositosVsUf = depositosTask.Result,
+            CuentasAhorroVsUf = ahorrosTask.Result,
             RankingFondosMutuos = fondosTask.Result,
             RadarAcciones = radarTask.Result,
             RankingGlobal = rankingGlobalTask.Result,
@@ -70,9 +72,15 @@ public sealed class AnalisisFinancieroService(
         };
     }
 
-    public async Task<List<DepositoPlazoComparativaDto>> ObtenerDepositosComparativaUfAsync()
+    public Task<List<DepositoPlazoComparativaDto>> ObtenerDepositosComparativaUfAsync() =>
+        ObtenerRentaFijaComparativaPorTipoAsync("DEPOSITO_PLAZO");
+
+    public Task<List<DepositoPlazoComparativaDto>> ObtenerCuentasAhorroComparativaUfAsync() =>
+        ObtenerRentaFijaComparativaPorTipoAsync("CUENTA_AHORRO");
+
+    private async Task<List<DepositoPlazoComparativaDto>> ObtenerRentaFijaComparativaPorTipoAsync(string tipoInstrumento)
     {
-        var filas = await inversionRepository.ObtenerAnalisisComparativoAsync("DEPOSITO_PLAZO");
+        var filas = await inversionRepository.ObtenerAnalisisComparativoAsync(tipoInstrumento);
 
         return filas.Select(f =>
         {
@@ -92,10 +100,12 @@ public sealed class AnalisisFinancieroService(
             {
                 InstrumentoId = f.InstrumentoId,
                 Simbolo = f.Simbolo,
+                TipoInstrumento = f.TipoInstrumento,
                 Banco = f.Administradora ?? "Banco Chile",
                 Nombre = f.Nombre,
+                Serie = f.Serie,
                 Moneda = f.Moneda,
-                PlazoDias = f.PlazoDias ?? 90,
+                PlazoDias = f.PlazoDias ?? 365,
                 TasaNominalAnual = Math.Round(tasaNominal, 2),
                 TasaMensualEquivalente = tasaMensual,
                 VariacionUfAnual = Math.Round(f.VariacionUfAnual, 2),

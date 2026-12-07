@@ -1,4 +1,4 @@
-export type TipoInstrumento = 'ACCION' | 'FONDO_MUTUO' | 'DEPOSITO_PLAZO';
+export type TipoInstrumento = 'ACCION' | 'FONDO_MUTUO' | 'DEPOSITO_PLAZO' | 'CUENTA_AHORRO';
 export type Mercado = 'CL' | 'US';
 export type Moneda = 'CLP' | 'USD' | 'UF';
 

@@ -10,6 +10,7 @@ public interface IAnalisisFinancieroService
     Task<DashboardConsolidadoDto> ObtenerDashboardConsolidadoAsync();
     Task<ResumenIndicadoresDto> ObtenerResumenIndicadoresAsync();
     Task<List<DepositoPlazoComparativaDto>> ObtenerDepositosComparativaUfAsync();
+    Task<List<DepositoPlazoComparativaDto>> ObtenerCuentasAhorroComparativaUfAsync();
     Task<SimularDepositoResponse> SimularDepositoPlazoVsUfAsync(SimularDepositoRequest request);
     Task<List<FondoMutuoRankingDto>> ObtenerRankingFondosMutuosAsync();
     Task<List<RadarAccionDto>> ObtenerRadarAccionesAsync();
