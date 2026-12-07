@@ -1,0 +1,160 @@
+/* ============================================================================
+   BancaWeb - Datos Iniciales (Seed Idempotente)
+   Incluye Instrumentos CL/US, Indicadores Económicos, Histórico de 70 días
+   para cálculo real de SMA 20/50 y RSI 14, y Portafolio de ejemplo.
+   ============================================================================ */
+
+USE BancaWeb;
+GO
+
+SET NOCOUNT ON;
+GO
+
+/* 1. INSTRUMENTOS FINANCIEROS (ACCIONES, FONDOS MUTUOS, DEPÓSITOS A PLAZO) */
+
+MERGE dbo.Instrumentos AS target
+USING (VALUES
+    -- Acciones EE. UU. y Chile
+    (N'AAPL',              N'Apple Inc.',                             N'ACCION',         N'US', N'USD', N'NASDAQ',              NULL,    NULL,   NULL,  NULL, N'Tecnología'),
+    (N'MSFT',              N'Microsoft Corporation',                  N'ACCION',         N'US', N'USD', N'NASDAQ',              NULL,    NULL,   NULL,  NULL, N'Tecnología'),
+    (N'NVDA',              N'NVIDIA Corporation',                     N'ACCION',         N'US', N'USD', N'NASDAQ',              NULL,    NULL,   NULL,  NULL, N'Semiconductores'),
+    (N'SQM-B',             N'Sociedad Química y Minera de Chile S.A.',N'ACCION',         N'CL', N'CLP', N'Bolsa de Santiago',   NULL,    NULL,   NULL,  NULL, N'Minería / Litio'),
+    (N'CHILE',             N'Banco de Chile',                         N'ACCION',         N'CL', N'CLP', N'Bolsa de Santiago',   NULL,    NULL,   NULL,  NULL, N'Banca'),
+    (N'FALABELLA',         N'Falabella S.A.',                         N'ACCION',         N'CL', N'CLP', N'Bolsa de Santiago',   NULL,    NULL,   NULL,  NULL, N'Retail'),
+
+    -- Fondos Mutuos Chile (CMF / BuscaFondos)
+    (N'FM-BTG-ACC-CL',     N'BTG Pactual Acciones Chilenas',          N'FONDO_MUTUO',    N'CL', N'CLP', N'BTG Pactual AGF',     N'Serie A', 1.8500, NULL,  NULL, N'Renta Variable CL'),
+    (N'FM-BANCHILE-UF',    N'Banchile Deuda Corporativa UF',          N'FONDO_MUTUO',    N'CL', N'CLP', N'Banchile AGF',        N'Serie B', 0.9500, NULL,  NULL, N'Renta Fija UF'),
+    (N'FM-SANT-GLOBAL',    N'Santander Acciones Globales ESG',        N'FONDO_MUTUO',    N'CL', N'USD', N'Santander AGF',       N'Serie APV', 1.4500, NULL, NULL, N'Renta Variable Global'),
+    (N'FM-FINTUAL-RISKY',  N'Fintual Risky Norris',                   N'FONDO_MUTUO',    N'CL', N'CLP', N'Fintual AGF',         N'Serie A', 1.1900, NULL,  NULL, N'Balanceado Agresivo'),
+    (N'FM-ITAU-MM',        N'Itaú Money Market Pesos',                N'FONDO_MUTUO',    N'CL', N'CLP', N'Itaú AGF',            N'Serie F1', 0.4800, NULL, NULL, N'Mercado Monetario'),
+
+    -- Depósitos a Plazo Chile (CLP y UF)
+    (N'DAP-BCHILE-90D',    N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco de Chile',      N'Fijo',    NULL, 5.4000,  90, N'Renta Fija'),
+    (N'DAP-SANT-180D',     N'Depósito a Plazo 180 días CLP',          N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Santander',     N'Fijo',    NULL, 5.6500, 180, N'Renta Fija'),
+    (N'DAP-BCI-360D-UF',   N'Depósito a Plazo 360 días UF + Spread',  N'DEPOSITO_PLAZO', N'CL', N'UF',  N'Banco BCI',           N'UF+',     NULL, 2.3500, 360, N'Renta Fija UF'),
+    (N'DAP-BESTADO-30D',   N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'BancoEstado',         N'Fijo',    NULL, 4.9500,  30, N'Renta Fija')
+) AS source (Simbolo, Nombre, TipoInstrumento, Mercado, Moneda, Administradora, Serie, TacAnual, TasaNominalAnual, PlazoDias, Sector)
+ON target.Simbolo = source.Simbolo
+WHEN MATCHED THEN
+    UPDATE SET
+        Nombre           = source.Nombre,
+        Administradora   = source.Administradora,
+        Serie            = source.Serie,
+        TacAnual         = source.TacAnual,
+        TasaNominalAnual = source.TasaNominalAnual,
+        PlazoDias        = source.PlazoDias,
+        Sector           = source.Sector,
+        Activo           = 1
+WHEN NOT MATCHED THEN
+    INSERT (Simbolo, Nombre, TipoInstrumento, Mercado, Moneda, Administradora, Serie, TacAnual, TasaNominalAnual, PlazoDias, Sector)
+    VALUES (source.Simbolo, source.Nombre, source.TipoInstrumento, source.Mercado, source.Moneda, source.Administradora, source.Serie, source.TacAnual, source.TasaNominalAnual, source.PlazoDias, source.Sector);
+GO
+
+/* 2. INDICADORES ECONÓMICOS BASE (UF hace 1 año y valores actuales para benchmark real) */
+
+DECLARE @Hoy DATE = CAST(GETDATE() AS DATE);
+DECLARE @HaceUnAnio DATE = DATEADD(DAY, -365, @Hoy);
+DECLARE @Ayer DATE = DATEADD(DAY, -1, @Hoy);
+
+-- UF hace 1 año (variación anual ~4.25%)
+EXEC dbo.sp_GuardarIndicadorEconomico N'UF',    N'Unidad de Fomento (UF)',         N'CLP', @HaceUnAnio, 37095.5000,  0.0110, N'mindicador.cl';
+EXEC dbo.sp_GuardarIndicadorEconomico N'UF',    N'Unidad de Fomento (UF)',         N'CLP', @Ayer,       38658.1200,  0.0120, N'mindicador.cl';
+EXEC dbo.sp_GuardarIndicadorEconomico N'UF',    N'Unidad de Fomento (UF)',         N'CLP', @Hoy,        38672.4500,  0.0371, N'mindicador.cl';
+
+-- TPM (Tasa de Política Monetaria)
+EXEC dbo.sp_GuardarIndicadorEconomico N'TPM',   N'Tasa de Política Monetaria',     N'%',   @Ayer,           5.0000,  0.0000, N'mindicador.cl';
+EXEC dbo.sp_GuardarIndicadorEconomico N'TPM',   N'Tasa de Política Monetaria',     N'%',   @Hoy,            5.0000,  0.0000, N'mindicador.cl';
+
+-- Dólar Observado
+EXEC dbo.sp_GuardarIndicadorEconomico N'DOLAR', N'Dólar Observado',                N'CLP', @Ayer,         964.2000,  0.3500, N'mindicador.cl';
+EXEC dbo.sp_GuardarIndicadorEconomico N'DOLAR', N'Dólar Observado',                N'CLP', @Hoy,          968.4500,  0.4408, N'mindicador.cl';
+
+-- IPC mensual referencial
+EXEC dbo.sp_GuardarIndicadorEconomico N'IPC',   N'Índice de Precios al Consumidor',N'%',   @Hoy,            0.4000,  0.0000, N'mindicador.cl';
+GO
+
+/* 3. HISTÓRICO DE PRECIOS (70 DÍAS) PARA CÁLCULO REAL DE SMA 20, SMA 50 Y RSI 14 */
+
+DECLARE @Hoy DATE = CAST(GETDATE() AS DATE);
+DECLARE @d INT = 69;
+
+WHILE @d >= 0
+BEGIN
+    DECLARE @Fecha DATE = DATEADD(DAY, -@d, @Hoy);
+    DECLARE @t FLOAT = CAST(69 - @d AS FLOAT); -- 0 a 69
+
+    -- AAPL (Tendencia alcista moderada -> COMPRA)
+    DECLARE @pAAPL DECIMAL(18,4) = CAST(208.0 + (@t * 0.42) + SIN(@t * 0.35) * 3.2 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'AAPL', @Fecha, @pAAPL, @pAAPL, @pAAPL, @pAAPL, 48500000, N'SEED_FINNHUB';
+
+    -- MSFT (Tendencia alcista estable -> COMPRA / MANTENER)
+    DECLARE @pMSFT DECIMAL(18,4) = CAST(412.0 + (@t * 0.55) + COS(@t * 0.25) * 4.5 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'MSFT', @Fecha, @pMSFT, @pMSFT, @pMSFT, @pMSFT, 24100000, N'SEED_FINNHUB';
+
+    -- NVDA (Fuerte rally reciente con RSI alto -> VENTA / SOBRECOMPRA o COMPRA)
+    DECLARE @pNVDA DECIMAL(18,4) = CAST(112.0 + (@t * 0.48) + CASE WHEN @t > 55 THEN (@t - 55) * 1.45 ELSE SIN(@t * 0.4) * 2.5 END AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'NVDA', @Fecha, @pNVDA, @pNVDA, @pNVDA, @pNVDA, 62300000, N'SEED_FINNHUB';
+
+    -- SQM-B (Corrección bajista -> VENTA / SOBREVENTA)
+    DECLARE @pSQM DECIMAL(18,4) = CAST(41200.0 - (@t * 95.0) + SIN(@t * 0.3) * 650.0 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'SQM-B', @Fecha, @pSQM, @pSQM, @pSQM, @pSQM, 420000, N'SEED_BCS';
+
+    -- CHILE (Banco de Chile: tendencia alcista consistente -> COMPRA)
+    DECLARE @pCHILE DECIMAL(18,4) = CAST(106.5 + (@t * 0.24) + SIN(@t * 0.28) * 1.4 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'CHILE', @Fecha, @pCHILE, @pCHILE, @pCHILE, @pCHILE, 19500000, N'SEED_BCS';
+
+    -- FALABELLA (Lateral / consolidación -> MANTENER)
+    DECLARE @pFALA DECIMAL(18,4) = CAST(3180.0 + (@t * 2.2) + SIN(@t * 0.45) * 75.0 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FALABELLA', @Fecha, @pFALA, @pFALA, @pFALA, @pFALA, 2100000, N'SEED_BCS';
+
+    -- Fondos Mutuos (Valor Cuota diario)
+    DECLARE @pFMBtg DECIMAL(18,4)  = CAST(1420.0 + (@t * 3.15) + SIN(@t * 0.2) * 12.0 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BTG-ACC-CL', @Fecha, @pFMBtg, @pFMBtg, @pFMBtg, @pFMBtg, 0, N'SEED_CMF';
+
+    DECLARE @pFMBan DECIMAL(18,4)  = CAST(2180.0 + (@t * 2.10) + SIN(@t * 0.1) * 4.0 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-BANCHILE-UF', @Fecha, @pFMBan, @pFMBan, @pFMBan, @pFMBan, 0, N'SEED_CMF';
+
+    DECLARE @pFMSant DECIMAL(18,4) = CAST(128.5 + (@t * 0.31) + COS(@t * 0.22) * 1.1 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-SANT-GLOBAL', @Fecha, @pFMSant, @pFMSant, @pFMSant, @pFMSant, 0, N'SEED_CMF';
+
+    DECLARE @pFMFint DECIMAL(18,4) = CAST(1850.0 + (@t * 4.25) + SIN(@t * 0.28) * 18.0 AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-FINTUAL-RISKY', @Fecha, @pFMFint, @pFMFint, @pFMFint, @pFMFint, 0, N'SEED_CMF';
+
+    DECLARE @pFMItau DECIMAL(18,4) = CAST(1045.0 + (@t * 0.72) AS DECIMAL(18,4));
+    EXEC dbo.sp_GuardarHistoricoPrecio NULL, N'FM-ITAU-MM', @Fecha, @pFMItau, @pFMItau, @pFMItau, @pFMItau, 0, N'SEED_CMF';
+
+    SET @d = @d - 1;
+END
+GO
+
+/* 4. PORTAFOLIO INICIAL DE EJEMPLO (SOLO SI ESTÁ VACÍO) */
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Portafolio WHERE Activo = 1)
+BEGIN
+    DECLARE @Hoy DATE = CAST(GETDATE() AS DATE);
+    DECLARE @F60 DATE = DATEADD(DAY, -60, @Hoy);
+    DECLARE @F55 DATE = DATEADD(DAY, -55, @Hoy);
+    DECLARE @F45 DATE = DATEADD(DAY, -45, @Hoy);
+    DECLARE @F50 DATE = DATEADD(DAY, -50, @Hoy);
+    DECLARE @F40 DATE = DATEADD(DAY, -40, @Hoy);
+    DECLARE @F35 DATE = DATEADD(DAY, -35, @Hoy);
+    DECLARE @F90 DATE = DATEADD(DAY, -90, @Hoy);
+
+    DECLARE @IdAAPL INT      = (SELECT InstrumentoId FROM dbo.Instrumentos WHERE Simbolo = N'AAPL');
+    DECLARE @IdMSFT INT      = (SELECT InstrumentoId FROM dbo.Instrumentos WHERE Simbolo = N'MSFT');
+    DECLARE @IdCHILE INT     = (SELECT InstrumentoId FROM dbo.Instrumentos WHERE Simbolo = N'CHILE');
+    DECLARE @IdFintual INT   = (SELECT InstrumentoId FROM dbo.Instrumentos WHERE Simbolo = N'FM-FINTUAL-RISKY');
+    DECLARE @IdBanchile INT  = (SELECT InstrumentoId FROM dbo.Instrumentos WHERE Simbolo = N'FM-BANCHILE-UF');
+    DECLARE @IdDapBchile INT = (SELECT InstrumentoId FROM dbo.Instrumentos WHERE Simbolo = N'DAP-BCHILE-90D');
+    DECLARE @IdDapBciUf INT  = (SELECT InstrumentoId FROM dbo.Instrumentos WHERE Simbolo = N'DAP-BCI-360D-UF');
+
+    EXEC dbo.sp_RegistrarInversion @IdAAPL,      @F60, 15.0,    210.50,  N'USD', NULL,   NULL, N'Posición núcleo tecnología EE. UU.';
+    EXEC dbo.sp_RegistrarInversion @IdMSFT,      @F55,  8.0,    416.00,  N'USD', NULL,   NULL, N'Exposición Cloud & AI';
+    EXEC dbo.sp_RegistrarInversion @IdCHILE,     @F45, 18000.0, 111.20,  N'CLP', NULL,   NULL, N'Dividendo banca chilena';
+    EXEC dbo.sp_RegistrarInversion @IdFintual,   @F50, 1200.0,  1910.00, N'CLP', NULL,   NULL, N'Ahorro largo plazo Fintual';
+    EXEC dbo.sp_RegistrarInversion @IdBanchile,  @F40, 1500.0,  2230.00, N'CLP', NULL,   NULL, N'Cobertura inflación en UF';
+    EXEC dbo.sp_RegistrarInversion @IdDapBchile, @F35, 1.0,     3500000, N'CLP', 5.4000, 90,   N'Liquidez corto plazo';
+    EXEC dbo.sp_RegistrarInversion @IdDapBciUf,  @F90, 120.0,   1.0,     N'UF',  2.3500, 360,  N'Depósito indexado a UF + 2.35%';
+END
+GO

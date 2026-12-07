@@ -1,0 +1,71 @@
+# =========================
+# .NET / C# / Visual Studio
+# =========================
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+TestResults/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# =========================
+# Angular / Node / Frontend
+# =========================
+node_modules/
+dist/
+.angular/
+.angular/cache/
+tmp/
+out-tsc/
+bazel-out/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.eslintcache
+coverage/
+
+# =========================
+# Archivos Sensibles / Credenciales / API Keys
+# =========================
+appsettings.Development.json
+**/appsettings.Development.json
+appsettings.Local.json
+**/appsettings.Local.json
+appsettings.Production.json
+**/appsettings.Production.json
+secrets.json
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+*.pem
+
+# =========================
+# IDEs y Sistema Operativo
+# =========================
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.DS_Store
+Thumbs.db
+desktop.ini

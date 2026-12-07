@@ -1,0 +1,6 @@
+@BancaWeb.Api_HostAddress = http://localhost:5252
+
+GET {{BancaWeb.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

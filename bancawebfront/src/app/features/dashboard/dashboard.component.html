@@ -1,0 +1,100 @@
+<div class="bancaweb-shell">
+  <!-- Barra Superior -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">BW</div>
+      <div>
+        <h1>BancaWeb <span>Analytics</span></h1>
+        <p>Consolidación y Análisis Cuantitativo · Inversiones Chile &amp; EE. UU.</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn-secondary" (click)="recargarTodo()" [disabled]="loading()">
+        Actualizar
+      </button>
+      <button type="button" class="btn-primary" (click)="sincronizarMercado()" [disabled]="sincronizando()">
+        {{ sincronizando() ? 'Sincronizando APIs...' : 'Sincronizar Mercado' }}
+      </button>
+    </div>
+  </header>
+
+  @if (mensajeSync(); as msg) {
+    <div class="banner-info">{{ msg }}</div>
+  }
+
+  @if (error(); as err) {
+    <div class="banner-error">
+      <strong>Error de conexión:</strong> {{ err }}
+    </div>
+  }
+
+  <!-- Navegación por Módulos -->
+  <nav class="nav-tabs" aria-label="Secciones del Dashboard">
+    <button type="button" [class.active]="tabActiva() === 'RESUMEN'" (click)="tabActiva.set('RESUMEN')">
+      Vista Consolidada
+    </button>
+    <button type="button" [class.active]="tabActiva() === 'ACCIONES'" (click)="tabActiva.set('ACCIONES')">
+      Radar de Acciones (SMA / RSI)
+    </button>
+    <button type="button" [class.active]="tabActiva() === 'FONDOS'" (click)="tabActiva.set('FONDOS')">
+      Ranking Fondos Mutuos
+    </button>
+    <button type="button" [class.active]="tabActiva() === 'DEPOSITOS'" (click)="tabActiva.set('DEPOSITOS')">
+      Depósitos a Plazo vs. UF
+    </button>
+  </nav>
+
+  @if (loading() && !dashboard()) {
+    <div class="loading-state">Cargando datos consolidados desde SQL Server y motor cuantitativo...</div>
+  }
+
+  @if (dashboard(); as data) {
+    <!-- KPIs Económicos y Portafolio siempre visibles -->
+    <app-kpi-cards [indicadores]="data.indicadores" [portafolio]="data.portafolio" />
+
+    @if (tabActiva() === 'RESUMEN') {
+      <app-portafolio-panel
+        [portafolio]="data.portafolio"
+        [rankingGlobal]="data.rankingGlobal"
+        [instrumentos]="instrumentos()"
+        (portafolioActualizado)="recargarTodo()"
+      />
+
+      <div class="section-spacer">
+        <app-radar-acciones [acciones]="data.radarAcciones" />
+      </div>
+
+      <div class="section-spacer">
+        <app-fondos-ranking [fondos]="data.rankingFondosMutuos" />
+      </div>
+
+      <div class="section-spacer">
+        <app-depositos-comparador
+          [depositos]="data.depositosVsUf"
+          [variacionUfAnual]="data.indicadores.variacionUfAnualEstimada"
+        />
+      </div>
+    }
+
+    @if (tabActiva() === 'ACCIONES') {
+      <app-radar-acciones [acciones]="data.radarAcciones" />
+    }
+
+    @if (tabActiva() === 'FONDOS') {
+      <app-fondos-ranking [fondos]="data.rankingFondosMutuos" />
+    }
+
+    @if (tabActiva() === 'DEPOSITOS') {
+      <app-depositos-comparador
+        [depositos]="data.depositosVsUf"
+        [variacionUfAnual]="data.indicadores.variacionUfAnualEstimada"
+      />
+    }
+  }
+
+  <footer class="footer">
+    <span>BancaWeb © 2026 · ASP.NET Core .NET 9 + Dapper (Stored Procedures) + SQL Server Express + Angular 19</span>
+    <span>Fuentes: mindicador.cl · Finnhub · CMF/BuscaFondos</span>
+  </footer>
+</div>
