@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   DepositoPlazoComparativaDto,
@@ -29,6 +29,76 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
           </button>
           <span class="chip-info">UF anual ref: {{ variacionUfAnual() | number:'1.2-2' }}%</span>
         </div>
+      </div>
+
+      <!-- Simulador Interactivo vs UF (visible arriba para respuesta inmediata al presionar Simular) -->
+      <div #simulatorBox class="simulator-box" [class.sim-active]="resultadoSimulacion() !== null">
+        <div class="sim-top">
+          <h3>
+            Simulador Rápido: Ahorro / Depósito vs. Inflación (UF)
+            @if (bancoSeleccionado()) {
+              <span class="sim-bank-tag">{{ bancoSeleccionado() }}</span>
+            }
+          </h3>
+          @if (resultadoSimulacion()) {
+            <button type="button" class="btn-clear" (click)="limpiarSimulacion()">Limpiar</button>
+          }
+        </div>
+        <form class="sim-form" (ngSubmit)="simular()">
+          <label>
+            <span>Monto (CLP)</span>
+            <input type="number" name="montoClp" [(ngModel)]="montoClp" min="10000" step="100000" required />
+          </label>
+          <label>
+            <span>Plazo (Días)</span>
+            <input type="number" name="plazoDias" [(ngModel)]="plazoDias" min="7" max="1080" required />
+          </label>
+          <label>
+            <span>Tasa Nominal Anual (%)</span>
+            <input type="number" name="tasaNominal" [(ngModel)]="tasaNominalAnualPct" min="0.1" max="30" step="0.05" required />
+          </label>
+          <label>
+            <span>UF Anual Proy. (%)</span>
+            <input type="number" name="ufProyectada" [(ngModel)]="ufProyectadaPct" min="0" max="20" step="0.1" />
+          </label>
+          <button type="submit" class="btn-primary" [disabled]="simulando()">
+            {{ simulando() ? 'Calculando...' : 'Simular vs UF' }}
+          </button>
+        </form>
+
+        @if (errorSimulacion(); as errMsg) {
+          <div class="sim-error">{{ errMsg }}</div>
+        }
+
+        @if (resultadoSimulacion(); as sim) {
+          <div class="sim-result" [class.positive]="sim.convieneFrenteAUf" [class.negative]="!sim.convieneFrenteAUf">
+            <div class="sim-metrics">
+              <div>
+                <span class="m-label">Monto Inicial</span>
+                <strong>\${{ sim.montoInicialClp | number:'1.0-0' }}</strong>
+              </div>
+              <div>
+                <span class="m-label">Monto Final Nominal</span>
+                <strong>\${{ sim.montoFinalNominalClp | number:'1.0-0' }}</strong>
+              </div>
+              <div>
+                <span class="m-label">Interés Nominal</span>
+                <strong class="pos">+\${{ sim.interesGanadoNominalClp | number:'1.0-0' }}</strong>
+              </div>
+              <div>
+                <span class="m-label">Erosión por UF</span>
+                <strong class="neg">-\${{ sim.perdidaPoderAdquisitivoUfClp | number:'1.0-0' }}</strong>
+              </div>
+              <div>
+                <span class="m-label">Ganancia Real Neta</span>
+                <strong [class.pos]="sim.gananciaRealClp >= 0" [class.neg]="sim.gananciaRealClp < 0">
+                  {{ sim.gananciaRealClp >= 0 ? '+' : '' }}\${{ sim.gananciaRealClp | number:'1.0-0' }}
+                </strong>
+              </div>
+            </div>
+            <p class="veredicto">{{ sim.veredicto }}</p>
+          </div>
+        }
       </div>
 
       <!-- Filtros por Producto, Banco, Moneda y Plazo -->
@@ -77,7 +147,7 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
           </thead>
           <tbody>
             @for (item of itemsFiltrados(); track item.instrumentoId) {
-              <tr>
+              <tr [class.selected-row]="selectedInstrumentoId() === item.instrumentoId">
                 <td>
                   <div class="primary-cell">{{ item.banco }}</div>
                   <div class="secondary-cell">{{ item.nombre }}</div>
@@ -105,69 +175,19 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
                   </span>
                 </td>
                 <td>
-                  <button type="button" class="btn-sim-row" (click)="cargarEnSimulador(item)">Simular</button>
+                  <button
+                    type="button"
+                    class="btn-sim-row"
+                    [class.active]="selectedInstrumentoId() === item.instrumentoId"
+                    (click)="cargarEnSimulador(item)"
+                  >
+                    {{ selectedInstrumentoId() === item.instrumentoId ? 'Simulado ✓' : 'Simular' }}
+                  </button>
                 </td>
               </tr>
             }
           </tbody>
         </table>
-      </div>
-
-      <!-- Simulador Interactivo vs UF -->
-      <div class="simulator-box">
-        <h3>
-          Simulador Rápido: Ahorro / Depósito vs. Inflación (UF)
-          @if (bancoSeleccionado()) {
-            <span class="sim-bank-tag">{{ bancoSeleccionado() }}</span>
-          }
-        </h3>
-        <form class="sim-form" (ngSubmit)="simular()">
-          <label>
-            <span>Monto (CLP)</span>
-            <input type="number" name="montoClp" [(ngModel)]="montoClp" min="10000" step="100000" required />
-          </label>
-          <label>
-            <span>Plazo (Días)</span>
-            <input type="number" name="plazoDias" [(ngModel)]="plazoDias" min="7" max="1080" required />
-          </label>
-          <label>
-            <span>Tasa Nominal Anual (%)</span>
-            <input type="number" name="tasaNominal" [(ngModel)]="tasaNominalAnualPct" min="0.1" max="30" step="0.05" required />
-          </label>
-          <label>
-            <span>UF Anual Proy. (%)</span>
-            <input type="number" name="ufProyectada" [(ngModel)]="ufProyectadaPct" min="0" max="20" step="0.1" />
-          </label>
-          <button type="submit" class="btn-primary" [disabled]="simulando()">
-            {{ simulando() ? 'Calculando...' : 'Simular vs UF' }}
-          </button>
-        </form>
-
-        @if (resultadoSimulacion(); as sim) {
-          <div class="sim-result" [class.positive]="sim.convieneFrenteAUf" [class.negative]="!sim.convieneFrenteAUf">
-            <div class="sim-metrics">
-              <div>
-                <span class="m-label">Monto Final Nominal</span>
-                <strong>\${{ sim.montoFinalNominalClp | number:'1.0-0' }}</strong>
-              </div>
-              <div>
-                <span class="m-label">Interés Nominal</span>
-                <strong>+\${{ sim.interesGanadoNominalClp | number:'1.0-0' }}</strong>
-              </div>
-              <div>
-                <span class="m-label">Erosión por UF</span>
-                <strong class="neg">-\${{ sim.perdidaPoderAdquisitivoUfClp | number:'1.0-0' }}</strong>
-              </div>
-              <div>
-                <span class="m-label">Ganancia Real Neta</span>
-                <strong [class.pos]="sim.gananciaRealClp >= 0" [class.neg]="sim.gananciaRealClp < 0">
-                  {{ sim.gananciaRealClp >= 0 ? '+' : '' }}\${{ sim.gananciaRealClp | number:'1.0-0' }}
-                </strong>
-              </div>
-            </div>
-            <p class="veredicto">{{ sim.veredicto }}</p>
-          </div>
-        }
       </div>
     </div>
   `,
@@ -216,6 +236,9 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
       max-height: 430px;
       overflow-y: auto;
     }
+    .selected-row {
+      background: rgba(59, 130, 246, 0.14) !important;
+    }
     .badge-prod {
       padding: 0.15rem 0.48rem;
       border-radius: 6px;
@@ -233,30 +256,53 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
       color: #93c5fd;
       border: 1px solid rgba(59, 130, 246, 0.35);
       border-radius: 6px;
-      padding: 0.25rem 0.55rem;
+      padding: 0.25rem 0.6rem;
       font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .btn-sim-row:hover {
-      background: rgba(59, 130, 246, 0.3);
+    .btn-sim-row:hover, .btn-sim-row.active {
+      background: #2563eb;
+      border-color: #3b82f6;
       color: #fff;
     }
     .simulator-box {
-      margin-top: 1.5rem;
-      padding: 1.15rem;
+      margin-bottom: 1.25rem;
+      padding: 1.1rem;
       border-radius: 12px;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.65);
       border: 1px solid var(--border-subtle);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .simulator-box.sim-active {
+      border-color: rgba(59, 130, 246, 0.55);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25);
+    }
+    .sim-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
     }
     .simulator-box h3 {
-      margin: 0 0 0.9rem 0;
+      margin: 0;
       font-size: 0.95rem;
       color: var(--text-primary);
       display: flex;
       align-items: center;
       gap: 0.6rem;
       flex-wrap: wrap;
+    }
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.74rem;
+      cursor: pointer;
     }
     .sim-bank-tag {
       font-size: 0.74rem;
@@ -286,23 +332,32 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
     }
+    .sim-error {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      font-size: 0.82rem;
+    }
     .sim-result {
       margin-top: 1rem;
       padding: 0.95rem;
       border-radius: 10px;
       border: 1px solid var(--border-subtle);
     }
-    .sim-result.positive { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.35); }
-    .sim-result.negative { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.35); }
+    .sim-result.positive { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.45); }
+    .sim-result.negative { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.45); }
     .sim-metrics {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 0.75rem;
       margin-bottom: 0.65rem;
     }
     .sim-metrics div { display: flex; flex-direction: column; gap: 0.2rem; }
     .m-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; }
-    .veredicto { margin: 0; font-size: 0.85rem; color: var(--text-primary); }
+    .veredicto { margin: 0; font-size: 0.85rem; color: var(--text-primary); font-weight: 500; }
     .badge-moneda {
       padding: 0.16rem 0.48rem;
       border-radius: 6px;
@@ -315,6 +370,8 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
   `]
 })
 export class DepositosComparadorComponent {
+  @ViewChild('simulatorBox') simulatorBox?: ElementRef<HTMLDivElement>;
+
   private readonly analisisService = inject(AnalisisService);
 
   readonly depositos = input<DepositoPlazoComparativaDto[]>([]);
@@ -326,6 +383,8 @@ export class DepositosComparadorComponent {
   readonly filtroMoneda = signal<'TODAS' | 'CLP' | 'UF'>('TODAS');
   readonly filtroPlazo = signal<string>('TODOS');
   readonly bancoSeleccionado = signal<string | null>(null);
+  readonly selectedInstrumentoId = signal<number | null>(null);
+  readonly errorSimulacion = signal<string | null>(null);
 
   readonly todosLosProductos = computed(() => [...this.cuentasAhorro(), ...this.depositos()]);
 
@@ -367,7 +426,15 @@ export class DepositosComparadorComponent {
     }
   }
 
+  limpiarSimulacion(): void {
+    this.resultadoSimulacion.set(null);
+    this.bancoSeleccionado.set(null);
+    this.selectedInstrumentoId.set(null);
+    this.errorSimulacion.set(null);
+  }
+
   cargarEnSimulador(dep: DepositoPlazoComparativaDto): void {
+    this.selectedInstrumentoId.set(dep.instrumentoId);
     this.bancoSeleccionado.set(`${dep.banco} — ${dep.nombre}`);
     this.plazoDias = dep.plazoDias;
     this.ufProyectadaPct = dep.variacionUfAnual;
@@ -376,23 +443,26 @@ export class DepositosComparadorComponent {
         ? Number((dep.tasaNominalAnual + dep.variacionUfAnual).toFixed(2))
         : dep.tasaNominalAnual;
     this.simular();
+    this.simulatorBox?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   simular(): void {
     this.simulando.set(true);
+    this.errorSimulacion.set(null);
     this.analisisService
       .simularDepositoVsUf({
-        montoClp: this.montoClp,
-        plazoDias: this.plazoDias,
-        tasaNominalAnualPct: this.tasaNominalAnualPct,
-        variacionUfAnualProyectadaPct: this.ufProyectadaPct
+        montoClp: Number(this.montoClp),
+        plazoDias: Number(this.plazoDias),
+        tasaNominalAnualPct: Number(this.tasaNominalAnualPct),
+        variacionUfAnualProyectadaPct: Number(this.ufProyectadaPct)
       })
       .subscribe({
         next: (res) => {
           this.resultadoSimulacion.set(res);
           this.simulando.set(false);
         },
-        error: () => {
+        error: (err) => {
+          this.errorSimulacion.set(err?.error?.mensaje ?? 'Error al simular. Verifica que el monto y plazo sean válidos.');
           this.simulando.set(false);
         }
       });
