@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   DepositoPlazoComparativaDto,
@@ -15,13 +15,36 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
     <div class="panel-card">
       <div class="panel-header">
         <div>
-          <h2>Comparador de Depósitos a Plazo vs. UF</h2>
-          <p class="subtitle">Análisis de rentabilidad real (ecuación de Fisher) y spread frente a la TPM del Banco Central.</p>
+          <h2>Comparador de Depósitos a Plazo vs. UF ({{ depositosFiltrados().length }} opciones · {{ cantidadBancos() }} bancos)</h2>
+          <p class="subtitle">Análisis de rentabilidad real (ecuación de Fisher) y spread frente a la TPM del Banco Central. Haz clic en cualquier banco para simularlo.</p>
         </div>
         <span class="chip-info">UF anual ref: {{ variacionUfAnual() | number:'1.2-2' }}%</span>
       </div>
 
-      <div class="table-wrapper">
+      <!-- Filtros por Banco, Moneda y Plazo -->
+      <div class="filters-bar">
+        <input
+          type="search"
+          class="filter-control"
+          placeholder="Buscar banco (ej. Consorcio, Falabella, Coopeuch, BCI...)"
+          [ngModel]="filtroBanco()"
+          (ngModelChange)="filtroBanco.set($event)"
+        />
+        <select class="filter-control" [ngModel]="filtroMoneda()" (ngModelChange)="filtroMoneda.set($event)">
+          <option value="TODAS">Moneda: Todas</option>
+          <option value="CLP">Solo CLP (Pesos)</option>
+          <option value="UF">Solo UF + Spread</option>
+        </select>
+        <select class="filter-control" [ngModel]="filtroPlazo()" (ngModelChange)="filtroPlazo.set($event)">
+          <option value="TODOS">Plazo: Todos</option>
+          <option value="30">30 días</option>
+          <option value="90">90 días</option>
+          <option value="180">180 días</option>
+          <option value="360">360 días</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper table-scroll">
         <table class="data-table">
           <thead>
             <tr>
@@ -33,10 +56,11 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
               <th class="num">Spread vs TPM</th>
               <th class="num">Real vs UF</th>
               <th>Estado</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
-            @for (dep of depositos(); track dep.instrumentoId) {
+            @for (dep of depositosFiltrados(); track dep.instrumentoId) {
               <tr>
                 <td>
                   <div class="primary-cell">{{ dep.banco }}</div>
@@ -59,6 +83,9 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
                     {{ dep.superaInflacionUf ? 'Supera UF' : 'Bajo UF' }}
                   </span>
                 </td>
+                <td>
+                  <button type="button" class="btn-sim-row" (click)="cargarEnSimulador(dep)">Simular</button>
+                </td>
               </tr>
             }
           </tbody>
@@ -67,7 +94,12 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
 
       <!-- Simulador Interactivo DAP vs UF -->
       <div class="simulator-box">
-        <h3>Simulador Rápido: Depósito Nominal CLP vs. Inflación (UF)</h3>
+        <h3>
+          Simulador Rápido: Depósito vs. Inflación (UF)
+          @if (bancoSeleccionado()) {
+            <span class="sim-bank-tag">{{ bancoSeleccionado() }}</span>
+          }
+        </h3>
         <form class="sim-form" (ngSubmit)="simular()">
           <label>
             <span>Monto (CLP)</span>
@@ -79,7 +111,7 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
           </label>
           <label>
             <span>Tasa Nominal Anual (%)</span>
-            <input type="number" name="tasaNominal" [(ngModel)]="tasaNominalAnualPct" min="0.1" max="30" step="0.1" required />
+            <input type="number" name="tasaNominal" [(ngModel)]="tasaNominalAnualPct" min="0.1" max="30" step="0.05" required />
           </label>
           <label>
             <span>UF Anual Proy. (%)</span>
@@ -119,6 +151,41 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
     </div>
   `,
   styles: [`
+    .filters-bar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+    @media (max-width: 720px) {
+      .filters-bar { grid-template-columns: 1fr; }
+    }
+    .filter-control {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 0.48rem 0.7rem;
+      font-size: 0.82rem;
+    }
+    .table-scroll {
+      max-height: 430px;
+      overflow-y: auto;
+    }
+    .btn-sim-row {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 6px;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sim-row:hover {
+      background: rgba(59, 130, 246, 0.3);
+      color: #fff;
+    }
     .simulator-box {
       margin-top: 1.5rem;
       padding: 1.15rem;
@@ -130,6 +197,17 @@ import { AnalisisService } from '../../../../core/services/analisis.service';
       margin: 0 0 0.9rem 0;
       font-size: 0.95rem;
       color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .sim-bank-tag {
+      font-size: 0.74rem;
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
     }
     .sim-form {
       display: grid;
@@ -186,6 +264,26 @@ export class DepositosComparadorComponent {
   readonly depositos = input<DepositoPlazoComparativaDto[]>([]);
   readonly variacionUfAnual = input<number>(4.25);
 
+  readonly filtroBanco = signal('');
+  readonly filtroMoneda = signal<'TODAS' | 'CLP' | 'UF'>('TODAS');
+  readonly filtroPlazo = signal<string>('TODOS');
+  readonly bancoSeleccionado = signal<string | null>(null);
+
+  readonly cantidadBancos = computed(() => new Set(this.depositos().map((d) => d.banco)).size);
+
+  readonly depositosFiltrados = computed(() => {
+    const q = this.filtroBanco().trim().toLowerCase();
+    const mon = this.filtroMoneda();
+    const plazo = this.filtroPlazo();
+
+    return this.depositos().filter((d) => {
+      if (q && !d.banco.toLowerCase().includes(q) && !d.nombre.toLowerCase().includes(q)) return false;
+      if (mon !== 'TODAS' && d.moneda !== mon) return false;
+      if (plazo !== 'TODOS' && d.plazoDias !== Number(plazo)) return false;
+      return true;
+    });
+  });
+
   montoClp = 5000000;
   plazoDias = 90;
   tasaNominalAnualPct = 5.4;
@@ -193,6 +291,17 @@ export class DepositosComparadorComponent {
 
   readonly simulando = signal(false);
   readonly resultadoSimulacion = signal<SimularDepositoResponse | null>(null);
+
+  cargarEnSimulador(dep: DepositoPlazoComparativaDto): void {
+    this.bancoSeleccionado.set(`${dep.banco} (${dep.plazoDias}d ${dep.moneda})`);
+    this.plazoDias = dep.plazoDias;
+    this.ufProyectadaPct = dep.variacionUfAnual;
+    this.tasaNominalAnualPct =
+      dep.moneda === 'UF'
+        ? Number((dep.tasaNominalAnual + dep.variacionUfAnual).toFixed(2))
+        : dep.tasaNominalAnual;
+    this.simular();
+  }
 
   simular(): void {
     this.simulando.set(true);

@@ -29,11 +29,59 @@ USING (VALUES
     (N'FM-FINTUAL-RISKY',  N'Fintual Risky Norris',                   N'FONDO_MUTUO',    N'CL', N'CLP', N'Fintual AGF',         N'Serie A', 1.1900, NULL,  NULL, N'Balanceado Agresivo'),
     (N'FM-ITAU-MM',        N'Itaú Money Market Pesos',                N'FONDO_MUTUO',    N'CL', N'CLP', N'Itaú AGF',            N'Serie F1', 0.4800, NULL, NULL, N'Mercado Monetario'),
 
-    -- Depósitos a Plazo Chile (CLP y UF)
+    -- Depósitos a Plazo Chile — Principales Bancos y Cooperativas (CLP y UF)
+    (N'DAP-BCHILE-30D',    N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco de Chile',      N'Fijo',    NULL, 5.1000,  30, N'Renta Fija'),
     (N'DAP-BCHILE-90D',    N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco de Chile',      N'Fijo',    NULL, 5.4000,  90, N'Renta Fija'),
+    (N'DAP-BCHILE-360D-UF',N'Depósito a Plazo 360 días UF + Spread',  N'DEPOSITO_PLAZO', N'CL', N'UF',  N'Banco de Chile',      N'UF+',     NULL, 2.1500, 360, N'Renta Fija UF'),
+
+    (N'DAP-SANT-30D',      N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Santander',     N'Fijo',    NULL, 5.1500,  30, N'Renta Fija'),
     (N'DAP-SANT-180D',     N'Depósito a Plazo 180 días CLP',          N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Santander',     N'Fijo',    NULL, 5.6500, 180, N'Renta Fija'),
+    (N'DAP-SANT-360D-UF',  N'Depósito a Plazo 360 días UF + Spread',  N'DEPOSITO_PLAZO', N'CL', N'UF',  N'Banco Santander',     N'UF+',     NULL, 2.2000, 360, N'Renta Fija UF'),
+
+    (N'DAP-BCI-30D',       N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco BCI',           N'Fijo',    NULL, 5.2000,  30, N'Renta Fija'),
+    (N'DAP-BCI-90D',       N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco BCI',           N'Fijo',    NULL, 5.5000,  90, N'Renta Fija'),
     (N'DAP-BCI-360D-UF',   N'Depósito a Plazo 360 días UF + Spread',  N'DEPOSITO_PLAZO', N'CL', N'UF',  N'Banco BCI',           N'UF+',     NULL, 2.3500, 360, N'Renta Fija UF'),
-    (N'DAP-BESTADO-30D',   N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'BancoEstado',         N'Fijo',    NULL, 4.9500,  30, N'Renta Fija')
+
+    (N'DAP-BESTADO-30D',   N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'BancoEstado',         N'Fijo',    NULL, 4.9500,  30, N'Renta Fija'),
+    (N'DAP-BESTADO-90D',   N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'BancoEstado',         N'Fijo',    NULL, 5.2500,  90, N'Renta Fija'),
+    (N'DAP-BESTADO-360D-UF',N'Depósito a Plazo 360 días UF + Spread', N'DEPOSITO_PLAZO', N'CL', N'UF',  N'BancoEstado',         N'UF+',     NULL, 2.0500, 360, N'Renta Fija UF'),
+
+    (N'DAP-SCOTIA-30D',    N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Scotiabank Chile',    N'Fijo',    NULL, 5.1800,  30, N'Renta Fija'),
+    (N'DAP-SCOTIA-90D',    N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Scotiabank Chile',    N'Fijo',    NULL, 5.4500,  90, N'Renta Fija'),
+    (N'DAP-SCOTIA-360D-UF',N'Depósito a Plazo 360 días UF + Spread',  N'DEPOSITO_PLAZO', N'CL', N'UF',  N'Scotiabank Chile',    N'UF+',     NULL, 2.2500, 360, N'Renta Fija UF'),
+
+    (N'DAP-ITAU-30D',      N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Itaú',          N'Fijo',    NULL, 5.2200,  30, N'Renta Fija'),
+    (N'DAP-ITAU-90D',      N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Itaú',          N'Fijo',    NULL, 5.5500,  90, N'Renta Fija'),
+    (N'DAP-ITAU-360D-UF',  N'Depósito a Plazo 360 días UF + Spread',  N'DEPOSITO_PLAZO', N'CL', N'UF',  N'Banco Itaú',          N'UF+',     NULL, 2.3000, 360, N'Renta Fija UF'),
+
+    (N'DAP-BICE-30D',      N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco BICE',          N'Fijo',    NULL, 5.2800,  30, N'Renta Fija'),
+    (N'DAP-BICE-90D',      N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco BICE',          N'Fijo',    NULL, 5.5800,  90, N'Renta Fija'),
+    (N'DAP-BICE-360D-UF',  N'Depósito a Plazo 360 días UF + Spread',  N'DEPOSITO_PLAZO', N'CL', N'UF',  N'Banco BICE',          N'UF+',     NULL, 2.4000, 360, N'Renta Fija UF'),
+
+    (N'DAP-SECURITY-90D',  N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Security',      N'Fijo',    NULL, 5.6000,  90, N'Renta Fija'),
+    (N'DAP-SECURITY-360-UF',N'Depósito a Plazo 360 días UF + Spread', N'DEPOSITO_PLAZO', N'CL', N'UF',  N'Banco Security',      N'UF+',     NULL, 2.4500, 360, N'Renta Fija UF'),
+
+    (N'DAP-CONSORCIO-30D', N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Consorcio',     N'Fijo',    NULL, 5.5200,  30, N'Renta Fija'),
+    (N'DAP-CONSORCIO-90D', N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Consorcio',     N'Fijo',    NULL, 5.8500,  90, N'Renta Fija'),
+    (N'DAP-CONSORCIO-360UF',N'Depósito a Plazo 360 días UF + Spread', N'DEPOSITO_PLAZO', N'CL', N'UF',  N'Banco Consorcio',     N'UF+',     NULL, 2.6500, 360, N'Renta Fija UF'),
+
+    (N'DAP-FALABELLA-30D', N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Falabella',     N'Fijo',    NULL, 5.4500,  30, N'Renta Fija'),
+    (N'DAP-FALABELLA-90D', N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Falabella',     N'Fijo',    NULL, 5.7500,  90, N'Renta Fija'),
+    (N'DAP-FALABELLA-180D',N'Depósito a Plazo 180 días CLP',          N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Falabella',     N'Fijo',    NULL, 5.8800, 180, N'Renta Fija'),
+
+    (N'DAP-RIPLEY-30D',    N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Ripley',        N'Fijo',    NULL, 5.4800,  30, N'Renta Fija'),
+    (N'DAP-RIPLEY-90D',    N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Ripley',        N'Fijo',    NULL, 5.7800,  90, N'Renta Fija'),
+    (N'DAP-RIPLEY-180D',   N'Depósito a Plazo 180 días CLP',          N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Ripley',        N'Fijo',    NULL, 5.9200, 180, N'Renta Fija'),
+
+    (N'DAP-BINTER-90D',    N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco Internacional', N'Fijo',    NULL, 5.8200,  90, N'Renta Fija'),
+    (N'DAP-BINTER-360D-UF',N'Depósito a Plazo 360 días UF + Spread',  N'DEPOSITO_PLAZO', N'CL', N'UF',  N'Banco Internacional', N'UF+',     NULL, 2.7000, 360, N'Renta Fija UF'),
+
+    (N'DAP-BTG-90D',       N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Banco BTG Pactual',   N'Fijo',    NULL, 5.7000,  90, N'Renta Fija'),
+    (N'DAP-BTG-360D-UF',   N'Depósito a Plazo 360 días UF + Spread',  N'DEPOSITO_PLAZO', N'CL', N'UF',  N'Banco BTG Pactual',   N'UF+',     NULL, 2.5500, 360, N'Renta Fija UF'),
+
+    (N'DAP-COOPEUCH-30D',  N'Depósito a Plazo 30 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Coopeuch',            N'Fijo',    NULL, 5.5500,  30, N'Renta Fija'),
+    (N'DAP-COOPEUCH-90D',  N'Depósito a Plazo 90 días CLP',           N'DEPOSITO_PLAZO', N'CL', N'CLP', N'Coopeuch',            N'Fijo',    NULL, 5.9000,  90, N'Renta Fija'),
+    (N'DAP-COOPEUCH-360UF',N'Depósito a Plazo 360 días UF + Spread',  N'DEPOSITO_PLAZO', N'CL', N'UF',  N'Coopeuch',            N'UF+',     NULL, 2.7500, 360, N'Renta Fija UF')
 ) AS source (Simbolo, Nombre, TipoInstrumento, Mercado, Moneda, Administradora, Serie, TacAnual, TasaNominalAnual, PlazoDias, Sector)
 ON target.Simbolo = source.Simbolo
 WHEN MATCHED THEN
